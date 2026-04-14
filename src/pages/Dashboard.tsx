@@ -16,7 +16,7 @@ interface SavedCourse {
 function Dashboard() {
   const navigate = useNavigate()
   const [savedCourses, setSavedCourses] = useState<SavedCourse[]>([])
-  const [readiness, setReadiness] = useState(65)
+  const [readiness] = useState(65)
 
   useEffect(() => {
     // Charger les cours sauvegardés depuis localStorage
