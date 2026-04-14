@@ -1,28 +1,30 @@
 import { Mic, Camera, FileText, BookOpen } from 'lucide-react'
+import { UploadType } from '../types'
 
 interface UploadButtonsProps {
   onBkalanClick: () => void
+  onUploadAnalyze: (type: UploadType) => void
 }
 
-function UploadButtons({ onBkalanClick }: UploadButtonsProps) {
+function UploadButtons({ onBkalanClick, onUploadAnalyze }: UploadButtonsProps) {
   const buttons = [
     {
       icon: Mic,
       label: 'Audio',
       description: 'Enregistre ton cours',
-      onClick: () => alert('Fonctionnalité Audio - Démo')
+      onClick: () => onUploadAnalyze('audio')
     },
     {
       icon: Camera,
       label: 'Photo',
       description: 'Prends une photo',
-      onClick: () => alert('Fonctionnalité Photo - Démo')
+      onClick: () => onUploadAnalyze('photo')
     },
     {
       icon: FileText,
       label: 'Texte',
       description: 'Colle ton texte',
-      onClick: () => alert('Fonctionnalité Texte - Démo')
+      onClick: () => onUploadAnalyze('texte')
     },
     {
       icon: BookOpen,

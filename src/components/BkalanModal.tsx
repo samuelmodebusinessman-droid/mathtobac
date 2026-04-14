@@ -1,27 +1,23 @@
 import { useState } from 'react'
 import { X, Search, ExternalLink, Sparkles } from 'lucide-react'
+import { BkalanCourse, SerieBac } from '../types'
 
 interface BkalanModalProps {
   isOpen: boolean
   onClose: () => void
-  onAnalyze: (courseName: string) => void
-}
-
-interface Course {
-  id: string
-  name: string
-  series: string
-  description: string
-  link: string
+  onAnalyze: (courseName: string, series: SerieBac) => void
 }
 
 function BkalanModal({ isOpen, onClose, onAnalyze }: BkalanModalProps) {
+  // État pour la recherche
   const [searchTerm, setSearchTerm] = useState('')
-  const [selectedSeries, setSelectedSeries] = useState('all')
+  // État pour le filtre de série
+  const [selectedSeries, setSelectedSeries] = useState<SerieBac | 'all'>('all')
 
-  const series = ['all', 'TSE', 'TSExp', 'TSEco', 'TSS', 'TLL', 'TAL', 'STI']
+  const series: (SerieBac | 'all')[] = ['all', 'TSE', 'TSExp', 'TSEco', 'TSS', 'TLL', 'TAL', 'STI']
 
-  const courses: Course[] = [
+  // Données des cours BKalan (type Bac malien)
+  const courses: BkalanCourse[] = [
     {
       id: '1',
       name: 'Annales Mathématiques TSE-STI 2000-2025',
@@ -161,7 +157,7 @@ function BkalanModal({ isOpen, onClose, onAnalyze }: BkalanModalProps) {
                       Voir sur BKalan
                     </a>
                     <button
-                      onClick={() => onAnalyze(course.name)}
+                      onClick={() => onAnalyze(course.name, course.series)}
                       className="flex items-center bg-primary text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition-colors text-sm font-medium ml-auto"
                     >
                       <Sparkles className="w-4 h-4 mr-2" />

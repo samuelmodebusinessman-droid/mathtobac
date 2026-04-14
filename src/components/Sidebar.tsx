@@ -1,6 +1,11 @@
 import { useNavigate } from 'react-router-dom'
 import { Home, BookOpen, TrendingUp, Settings } from 'lucide-react'
+import { SerieBac } from '../types'
 
+/**
+ * Barre latérale de navigation
+ * Affiche le menu et les séries disponibles du Bac malien
+ */
 function Sidebar() {
   const navigate = useNavigate()
 
@@ -10,6 +15,8 @@ function Sidebar() {
     { icon: TrendingUp, label: 'Progression', path: '/dashboard' },
     { icon: Settings, label: 'Paramètres', path: '/dashboard' },
   ]
+
+  const series: SerieBac[] = ['TSE', 'TSExp', 'TSEco', 'TSS', 'TLL', 'TAL', 'STI']
 
   return (
     <div className="w-64 bg-white border-r border-gray-200 min-h-screen p-4 hidden md:block">
@@ -38,13 +45,11 @@ function Sidebar() {
       <div className="mt-8 p-4 bg-bg-cream rounded-lg">
         <p className="text-sm text-gray-600 font-medium mb-2">Séries disponibles</p>
         <div className="flex flex-wrap gap-2">
-          <span className="text-xs bg-white px-2 py-1 rounded text-gray-700">TSE</span>
-          <span className="text-xs bg-white px-2 py-1 rounded text-gray-700">TSExp</span>
-          <span className="text-xs bg-white px-2 py-1 rounded text-gray-700">TSEco</span>
-          <span className="text-xs bg-white px-2 py-1 rounded text-gray-700">TSS</span>
-          <span className="text-xs bg-white px-2 py-1 rounded text-gray-700">TLL</span>
-          <span className="text-xs bg-white px-2 py-1 rounded text-gray-700">TAL</span>
-          <span className="text-xs bg-white px-2 py-1 rounded text-gray-700">STI</span>
+          {series.map(s => (
+            <span key={s} className="text-xs bg-white px-2 py-1 rounded text-gray-700">
+              {s}
+            </span>
+          ))}
         </div>
       </div>
     </div>

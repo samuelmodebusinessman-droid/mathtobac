@@ -2,48 +2,66 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import { ArrowLeft, Save, CheckCircle, XCircle } from 'lucide-react'
+import { SerieBac, SavedCourse } from '../types'
 
-interface QuizQuestion {
-  question: string
-  options: string[]
-  correctAnswer: number
-}
-
+/**
+ * Page de résultats d'analyse IA
+ * Affiche le résumé, exercices, pièges et quiz pour un cours analysé
+ */
 function Result() {
   const navigate = useNavigate()
   const location = useLocation()
+  
+  // État de chargement pour la simulation d'analyse IA
   const [isLoading, setIsLoading] = useState(true)
+  // Nom du cours analysé
   const [courseName, setCourseName] = useState('')
-  const [series, setSeries] = useState('TSE')
+  // Série du Bac malien
+  const [series, setSeries] = useState<SerieBac>('TSE')
+  // Réponses au quiz
   const [quizAnswers, setQuizAnswers] = useState<number[]>([])
+  // Affichage des résultats du quiz
   const [showResults, setShowResults] = useState(false)
 
+  /**
+   * Initialise les données du cours depuis la navigation
+   * Simule un chargement de 1.5s
+   */
   useEffect(() => {
-    // Simulation d'analyse
     const timer = setTimeout(() => {
       setIsLoading(false)
       setCourseName(location.state?.courseName || 'Nombres Complexes - Bac malien')
       setSeries(location.state?.series || 'TSE')
-    }, 2000)
+    }, 1500)
 
     return () => clearTimeout(timer)
   }, [location.state])
 
-  const quizQuestions: QuizQuestion[] = [
+  // Quiz type Bac malien
+  const quizQuestions = [
     {
+      id: '1',
       question: 'Soit z = 1 + i√3. Quel est le module de z ?',
       options: ['1', '2', '√3', '4'],
-      correctAnswer: 1
+      correctAnswer: 1,
+      explanation: 'Le module |z| = √(1² + (√3)²) = √(1 + 3) = √4 = 2',
+      series: ['TSE', 'TSExp'] as SerieBac[]
     },
     {
+      id: '2',
       question: 'La forme trigonométrique de z = 2(cos π/3 + i sin π/3) est égale à :',
       options: ['1 + i√3', '1 + i', '√3 + i', '2 + 2i'],
-      correctAnswer: 0
+      correctAnswer: 0,
+      explanation: '2(cos π/3 + i sin π/3) = 2(1/2 + i√3/2) = 1 + i√3',
+      series: ['TSE', 'TSEco'] as SerieBac[]
     },
     {
+      id: '3',
       question: 'Pour que z soit réel, son argument doit être :',
       options: ['π/2', 'π', '0 ou π', 'π/4'],
-      correctAnswer: 2
+      correctAnswer: 2,
+      explanation: 'Un nombre complexe est réel si son argument est 0 (nombre positif) ou π (nombre négatif)',
+      series: ['TSE', 'TSExp', 'TSS'] as SerieBac[]
     }
   ]
 
@@ -57,18 +75,31 @@ function Result() {
     setShowResults(true)
   }
 
+  /**
+   * Sauvegarde le cours analysé dans localStorage
+   */
   const handleSaveCourse = () => {
-    const savedCourses = JSON.parse(localStorage.getItem('mathtobac_courses') || '[]')
-    const newCourse = {
+    const savedCourses: SavedCourse[] = JSON.parse(localStorage.getItem('mathtobac_courses') || '[]')
+    
+    // Vérifier si le cours existe déjà
+    const exists = savedCourses.some(c => c.name === courseName)
+    if (exists) {
+      alert('Ce cours est déjà sauvegardé !')
+      return
+    }
+    
+    const newCourse: SavedCourse = {
       id: Date.now().toString(),
       name: courseName,
       series,
       date: new Date().toISOString(),
-      progress: 75
+      progress: 75,
+      topic: 'Analyse IA'
     }
+    
     savedCourses.push(newCourse)
     localStorage.setItem('mathtobac_courses', JSON.stringify(savedCourses))
-    alert('Cours sauvegardé !')
+    alert('Cours sauvegardé avec succès !')
   }
 
   if (isLoading) {
@@ -272,7 +303,7 @@ function Result() {
               
               {quizQuestions.map((q, index) => (
                 <div
-                  key={index}
+                  key={q.id}
                   className={`p-4 rounded-lg border-2 ${
                     quizAnswers[index] === q.correctAnswer
                       ? 'border-green-500 bg-green-50'
@@ -295,6 +326,9 @@ function Result() {
                           Bonne réponse : {q.options[q.correctAnswer]}
                         </p>
                       )}
+                      <p className="text-sm text-gray-500 mt-2 italic">
+                        {q.explanation}
+                      </p>
                     </div>
                   </div>
                 </div>

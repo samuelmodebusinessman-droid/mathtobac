@@ -3,20 +3,69 @@ import { useNavigate } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import UploadButtons from '../components/UploadButtons'
 import BkalanModal from '../components/BkalanModal'
+import { UploadType, SerieBac } from '../types'
 
 function Home() {
   const navigate = useNavigate()
+  // État pour gérer l'affichage du modal BKalan
   const [showBkalanModal, setShowBkalanModal] = useState(false)
+  // État pour gérer le chargement lors de l'analyse
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
 
-  const handleAnalyze = (courseName: string) => {
-    // Simulation d'analyse - démo
-    console.log('Analyse du cours:', courseName)
-    navigate('/result', { state: { courseName } })
+  /**
+   * Gère l'analyse d'un cours avec simulation de chargement réaliste
+   * @param courseName - Nom du cours à analyser
+   * @param series - Série du Bac malien
+   * @param uploadType - Type d'upload (audio, photo, texte, bkalan)
+   */
+  const handleAnalyze = (courseName: string, series: SerieBac = 'TSE', uploadType: UploadType = 'bkalan') => {
+    setIsAnalyzing(true)
+    
+    // Simulation réaliste d'analyse IA (1.5 secondes)
+    setTimeout(() => {
+      setIsAnalyzing(false)
+      // Navigation vers la page Result avec les données du cours
+      navigate('/result', { 
+        state: { 
+          courseName, 
+          series,
+          uploadType
+        } 
+      })
+    }, 1500)
+  }
+
+  /**
+   * Gère l'analyse via les boutons d'upload (Audio, Photo, Texte)
+   * @param type - Type d'upload
+   */
+  const handleUploadAnalyze = (type: UploadType) => {
+    const courseNames: Record<UploadType, string> = {
+      audio: 'Cours audio - Fonctions numériques (Bac malien)',
+      photo: 'Photo de cours - Probabilités (Bac malien)',
+      texte: 'Texte - Nombres complexes (Bac malien)',
+      bkalan: ''
+    }
+    
+    if (type !== 'bkalan') {
+      handleAnalyze(courseNames[type], 'TSE', type)
+    }
   }
 
   return (
     <div className="min-h-screen bg-bg-cream">
       <Navbar />
+      
+      {/* Loading Overlay */}
+      {isAnalyzing && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-8 text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-lg font-medium text-gray-900">Analyse en cours...</p>
+            <p className="text-sm text-gray-600 mt-2">Extraction du texte + analyse pour le Bac malien</p>
+          </div>
+        </div>
+      )}
       
       {/* Hero Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-12">
@@ -30,7 +79,10 @@ function Home() {
           
           {/* Upload Buttons */}
           <div className="flex justify-center">
-            <UploadButtons onBkalanClick={() => setShowBkalanModal(true)} />
+            <UploadButtons 
+              onBkalanClick={() => setShowBkalanModal(true)}
+              onUploadAnalyze={handleUploadAnalyze}
+            />
           </div>
         </div>
 

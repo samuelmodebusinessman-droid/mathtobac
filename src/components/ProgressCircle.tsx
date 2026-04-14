@@ -4,6 +4,10 @@ interface ProgressCircleProps {
   strokeWidth?: number
 }
 
+/**
+ * Composant cercle de progression animé
+ * Affiche un pourcentage avec un cercle SVG
+ */
 function ProgressCircle({ progress, size = 120, strokeWidth = 8 }: ProgressCircleProps) {
   const radius = (size - strokeWidth) / 2
   const circumference = radius * 2 * Math.PI

@@ -4,54 +4,64 @@ import Navbar from '../components/Navbar'
 import Sidebar from '../components/Sidebar'
 import ProgressCircle from '../components/ProgressCircle'
 import ResultCard from '../components/ResultCard'
+import { SavedCourse } from '../types'
 
-interface SavedCourse {
-  id: string
-  name: string
-  series: string
-  date: string
-  progress: number
-}
-
+/**
+ * Page Tableau de bord
+ * Affiche la progression de l'étudiant et ses cours sauvegardés
+ */
 function Dashboard() {
   const navigate = useNavigate()
+  // État pour les cours sauvegardés (chargé depuis localStorage)
   const [savedCourses, setSavedCourses] = useState<SavedCourse[]>([])
+  // État pour le pourcentage de préparation au Bac malien
   const [readiness] = useState(65)
 
+  /**
+   * Charge les cours sauvegardés depuis localStorage au montage
+   */
   useEffect(() => {
-    // Charger les cours sauvegardés depuis localStorage
     const saved = localStorage.getItem('mathtobac_courses')
     if (saved) {
       setSavedCourses(JSON.parse(saved))
     } else {
-      // Données de démonstration
+      // Données de démonstration (type Bac malien)
       const demoCourses: SavedCourse[] = [
         {
           id: '1',
           name: 'Nombres Complexes - Bac malien',
           series: 'TSE',
           date: '2024-03-15',
-          progress: 80
+          progress: 80,
+          topic: 'Nombres complexes'
         },
         {
           id: '2',
           name: 'Probabilités & Statistiques',
           series: 'TSExp',
           date: '2024-03-10',
-          progress: 45
+          progress: 45,
+          topic: 'Probabilités'
         },
         {
           id: '3',
           name: 'Fonctions & Suites',
           series: 'TSEco',
           date: '2024-03-05',
-          progress: 60
+          progress: 60,
+          topic: 'Fonctions numériques'
         }
       ]
       setSavedCourses(demoCourses)
+      // Sauvegarder les données de démo dans localStorage
+      localStorage.setItem('mathtobac_courses', JSON.stringify(demoCourses))
     }
   }, [])
 
+  /**
+   * Gère le clic sur un cours sauvegardé
+   * @param course - Le cours sélectionné
+   */
   const handleCourseClick = (course: SavedCourse) => {
     navigate('/result', { state: { courseName: course.name, series: course.series } })
   }
@@ -93,10 +103,8 @@ function Dashboard() {
                 {savedCourses.map((course) => (
                   <ResultCard
                     key={course.id}
-                    title={course.name}
-                    description={`Série ${course.series} • ${new Date(course.date).toLocaleDateString('fr-FR')}`}
-                    progress={course.progress}
-                    onClick={() => handleCourseClick(course)}
+                    course={course}
+                    onClick={handleCourseClick}
                   />
                 ))}
               </div>
